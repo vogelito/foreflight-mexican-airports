@@ -37,6 +37,133 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Surface type `PAVIMENTADA` → "Paved" (XTUY)
 - `NO APLICA` → "Not Applicable" for issue date, permit duration and expiration date
 
+### Facility Changes (September 28 → December 16, 2026)
+
+This is every row that differs between the two AFAC files: 10 added, 0 removed, 59 changed. Rows were matched by AFAC file number (NO. DE EXPEDIENTE). The restored Critical Aircraft column isn't counted as a change. Statuses use the pack's English translations; dates are YYYY-MM-DD.
+
+**⚠️ Reassigned identifiers.** AFAC took the designator away from four existing entries and gave each code to a new facility. If you search for these identifiers, you now get a different place:
+
+| Identifier | September 2026 | December 2026 |
+|---|---|---|
+| XHSO | Helipuerto Sefuver (HP 259, Veracruz) | Plaza Carso II (HP-2213, Ciudad de México) |
+| XTRR | El Terrero (SP 847, Sonora) | Terraire (SP-2214, Sinaloa) |
+| XHCA | El Conchal (HP 1246, Veracruz) | Centro de Atención y de Servicios para el Pueblo (HP 2211, Hidalgo) |
+| XHDG | Dirección General de Seguridad Pública (HP 1399, Chihuahua) | Sandunga (SP 2207, Campeche) |
+
+The four old facilities now have no designator and appear on the map under their name. They had no other changes.
+
+#### New Facilities (10)
+
+| ID | Name | State | Type | Status | Notes |
+|---|---|---|---|---|---|
+| XHKC | Punto Central | Nuevo León | Heliport | In Process | |
+| XHCA | Centro de Atención y de Servicios para el Pueblo | Hidalgo | Heliport | In Process | Reused identifier (see above) |
+| XHSO | Plaza Carso II | Ciudad de México | Heliport | In Process | Reused identifier (see above) |
+| XHDG | Sandunga | Campeche | Heliplatform | In Process | Reused identifier (see above) |
+| XGMY | Guacamayas | Chiapas | Aerodrome | In Process | |
+| XCHD | Cañón 1 | Coahuila | Aerodrome | In Process | **Not on the map**: AFAC published no coordinates |
+| XSBD | San Bernardo | Durango | Aerodrome | In Process | Third-party service (diamond) |
+| XTRR | Terraire | Sinaloa | Aerodrome | In Process | Third-party service (diamond); reused identifier (see above) |
+| XLPE | La Pesca Base Aeronaval | Tamaulipas | Naval Air Base | Military | NOTAM: closed to civil operations |
+| XTUY | Tulum Base Aeronaval | Quintana Roo | Naval Air Base | Military | NOTAM: closed to civil operations |
+
+#### Status Changes (18): icon color changes
+
+**Now Active (green), 10.** All of these now have a full permit:
+
+| ID | Name | State | Was | Permit |
+|---|---|---|---|---|
+| XTZA | Tamazula | Durango | In Process (180-day permit, expired 2025-12-30) | Issued 2025-08-13, 14 years, expires 2039-04-30 |
+| XHBW | Corporativo GBM | Ciudad de México | Inoperative (180-day permit, expired 2008-03-18) | Issued 2018-03-28, 15 years, expires 2033-03-28 |
+| XPGL | El Pedregal | Baja California | In Process (180-day permit, expired 2022-04-26) | Issued 2022-06-09, 15 years, expires 2037-06-09 |
+| XXIO | Loma Colorada | Sinaloa | In Process (180-day permit, expired 2026-01-31) | Issued 2026-03-13, 15 years, expires 2041-03-13 |
+| XCHS | Chinipas | Chihuahua | In Process (Not Authorized) | Issued 2023-08-01, 15 years, expires 2038-08-01 |
+| XFSA | Albatros (antes Francisco Sarabia) | Durango | In Process (Not Authorized) | Issued 2026-06-05, 15 years, expires 2041-01-28 |
+| XHSU | Hospital Star Médica Querétaro | Querétaro | In Process (180-day permit, expired 2026-06-16) | Issued 2026-05-21, 12 years, expires 2038-10-31 |
+| XTRQ | Terreros | Durango | In Process (180-day permit, expired 2025-08-24) | Issued 2025-08-13, 14 years, expires "30-04-20239"* |
+| XHZJ | Torre Churubusco | Ciudad de México | In Process (180-day permit, expired 2025-11-15) | Issued 2026-06-09, 13 years, expires 2039-09-05 |
+| XHDV | Árbol Grande | Campeche | In Process (180-day permit, expired 2026-01-14) | Issued 2026-05-11, 15 years, expires 2041-05-11 |
+
+\* That's a typo in AFAC's file, almost certainly 2039-04-30 (the month and year columns say April 2039). The popup shows it as published.
+
+**Now In Process (yellow), 6:**
+
+| ID | Name | State | Was | Other changes |
+|---|---|---|---|---|
+| XSMA | San Miguel de Allende | Guanajuato | Inoperative | New owner: Municipio de San Miguel de Allende (was Amigos de la Aviación AC). Elevation 2040 → 2042 m. Latitude seconds 30.4 → 29.88, longitude seconds 9.8 → 9.11. Runway 1563.06 × 49 m → 1520 × 19.65 m. Surface Dirt → Asphalt |
+| XCPQ | Copalquín | Durango | Inoperative | New owner: Municipio de Tamazula (was Héctor Rubio Orona). Elevation 1157 → 1166 m. Latitude seconds 6.87 → 7, longitude seconds 48.98 → 50. Runway orientation Not Applicable → 02/20. Runway 360 × 16 m → 315 × 8 m. Coordination airport Durango → Culiacán |
+| XRFB | Los Ajos | Coahuila | Active | Name now "Los Ajos (Fallecimiento del titular)" (owner deceased). Active? Yes → No |
+| XESL | El Sauzal | Chihuahua | Active | Active? Yes → No |
+| XHFR | Magnocentro 26 | Estado de México | Active | Active? Yes → No |
+| XHVK | Villa Ángeles III | Morelos | Active | Active? Yes → No |
+
+**Now inactive (grey), 2:**
+
+| ID | Name | State | Was | Now |
+|---|---|---|---|---|
+| XLAR | Península de los Sueños | Baja California Sur | Active | Inoperative (Owner Renunciation). Name now "Península de los Sueños (Renuncia del titular)". Active? Yes → No |
+| XSIG | San Ignacio | Sinaloa | In Process | Inoperative |
+
+#### Third-Party Service Changes (11): icon shape changes
+
+Now Private and Third-Party Service (circle → diamond), 10:
+- XGRN Aeropuerto Regional de Guerrero Negro (Baja California)
+- XLCS Las Cruces (Baja California Sur)
+- XEPM El Palmar (Coahuila)
+- XRCX Rancho San Cristóbal (Baja California Sur)
+- XVAE Vista Alegre (Tamaulipas)
+- XBAI Bacis (Durango)
+- XRGZ Rincón de los Garza (Coahuila)
+- XSPA Huizopa de Dolores (Chihuahua)
+- XDDD Ganadería 21 de Enero (Tamaulipas)
+- XSBY Scorpion Bay (Baja California Sur)
+
+Now Private Service only (diamond → circle), 1:
+- XSQA San Pedro de la Cueva (Sonora)
+
+#### Permit Renewals Without a Status Change (2)
+
+Both keep the status "In Process (Private and Third-Party Service Permit)" and its yellow diamond:
+- XMUZ Múzquiz (Coahuila): new 180-day permit issued 2026-09-20, expires 2027-03-20 (was 2025-09-19 to 2026-03-19). Active? No → Yes
+- XCUC Constitucionalista (Coahuila): new 180-day permit issued 2026-09-20, expires 2027-03-20 (was 2026-04-15 to 2026-10-15)
+
+#### Location and Runway Corrections (2)
+
+- XHVW Residencial Puerto Morelos (Quintana Roo): elevation now 5 m (was blank). Latitude seconds 24 → 23.4, longitude seconds 41 → 40.58
+- XSMW Rancho Santa Mónica (Chihuahua): runway surface Dirt → Asphalt
+
+(XSMA and XCPQ also have location and runway changes; they're listed under status changes above.)
+
+#### Aerodrome Type Reclassifications (22)
+
+These don't change the map: all stay in the Heliports layer with the same icon.
+
+Heliport Platform (`PLATAFORMA-HELIPUERTO`) → Heliplatform (`HELIPLATAFORMA`), 18 offshore platforms:
+- XHII Centenario GR (Veracruz)
+- XHIJ Bicentenario (Veracruz)
+- XHPR Safe Regency (Campeche)
+- XHJU Júpiter I (Campeche)
+- XHSY Safe Hibernia (Campeche)
+- XHBN Plataforma Autoelevable Grijalva (Campeche)
+- XHBO Plataforma Autoelevable Tonalá (Campeche)
+- XHBP Plataforma Autoelevable Pánuco (Campeche)
+- XHBQ Plataforma Autoelevable Tuxpan (Campeche)
+- XHIP Independencia I (Campeche)
+- XHRR Cantarell I (Tabasco)
+- XHRS Cantarell II (Tabasco)
+- XHUI Semi 1 (Campeche)
+- XHEB Semi 2 (Campeche)
+- XHJZ JAP Driller 1 (Tabasco)
+- XHJQ Jindal Pioneer (Tabasco)
+- XHWN Amoca WHP 1 (Tabasco)
+- XHSH Titania FE (Campeche)
+
+Heliplatform (`HELIPLATAFORMA`) → Heliport (Boat) (`BARCO-HELIPUERTO`), 4 vessels:
+- XHTU Tehuana (Campeche)
+- XHKA La Bamba (Campeche)
+- XHWG Blue Giant (Campeche)
+- XHWY Blue Stingray (Campeche)
+
 ### Technical Changes
 
 **Schema change**: December 2026 has 33 columns (was 32). `AERONAVE CRITICA` is back at column 24, which shifts every later column right by one: Issue Date is now 25 and Status is 31 (was 30). The column mapping in the build script was updated to match.

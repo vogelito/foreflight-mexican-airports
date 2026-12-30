@@ -84,6 +84,13 @@ ruby .claude/skills/afac-update/scripts/check_build.rb afac-sources/<new>.xlsx X
 ## 5. Update the docs
 
 - `CHANGELOG.md`: add a new top entry, following the format of the previous release (source file, publish date, entry count and net change, KMZ names, ZIP name, schema notes, data source, installation steps).
+- The entry must list **every facility that changed**, exhaustively (see the v2.7 "Facility Changes" section for the format). Get the full list with:
+
+  ```bash
+  ruby .claude/skills/afac-update/scripts/diff_rows.rb afac-sources/<previous>.xlsx afac-sources/<new>.xlsx
+  ```
+
+  It matches rows by file number and columns by header name, and skips columns that were added or removed. Group the rows by what matters to pilots: new/removed facilities, status changes (icon color), service changes (icon shape), permit renewals, location/runway corrections, type reclassifications. Call out designators that disappeared or were reused for a different facility, new entries missing from the map (no coordinates; check with `check_build.rb`), and obvious AFAC typos. Use the pack's English translations. The section counts must add up to the script's ADDED/REMOVED/CHANGED totals.
 - `CLAUDE.md`: update the input filename (it appears in several places), the ZIP name, the KMZ names in the build tree, the "Format" heading and change notes, the entry count, and the archive list under "Historical Database Archive".
 
 ## 6. Commit
