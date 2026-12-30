@@ -5,21 +5,25 @@ description: Use when AFAC has published a new aerodrome/heliport Excel database
 
 # AFAC Database Update
 
-Refresh the FEMPPA custom pack from a new AFAC `.xlsx`. The mechanical edits are easy. The schema check is the step that matters: AFAC has changed the column layout several times (23 → 33 → 30 → 33 → 32 columns), and a missed shift silently corrupts airport data that pilots rely on.
+Refresh the FEMPPA custom pack from a new AFAC `.xlsx`. The mechanical edits are easy. The schema check is the step that matters: AFAC has changed the column layout several times (23 → 33 → 30 → 33 → 32 → 33 columns; `AERONAVE CRITICA` at column 24 comes and goes), and a missed shift silently corrupts airport data that pilots rely on.
 
 ## How to run commands here
 
 - Use the scripts in `scripts/` for every spreadsheet or KML check. Do not write inline `ruby -e` code: it triggers permission prompts that allow rules can't silence. If you need a new check, add a script to `scripts/` instead.
 - Run one command per Bash call (no `&&`, `;` or pipes chaining different tools), and use the Read tool to view files.
-- Never read `~/Downloads` or other folders outside the repo.
+- Never read `~/Downloads` or other folders outside the repo. The one exception is the WebFetch save file in step 1, which you only `file` and `cp`.
 
-## 1. Find the new file
+## 1. Find and download the new file
 
-- Use **WebFetch** (not curl) on https://www.gob.mx/afac/acciones-y-programas/base-de-datos-de-aerodromos-y-helipuertos to find the `.xlsx` link and its publication date. gob.mx serves a JavaScript bot check to curl, for both the page and the file.
+Do this yourself; don't ask the user to download anything unless the fetch fails.
+
+- Use **WebFetch** (not curl) on https://www.gob.mx/afac/acciones-y-programas/base-de-datos-de-aerodromos-y-helipuertos to find the `.xlsx` link and its publication date. gob.mx serves a JavaScript bot check to curl (and sometimes to browsers that paste the direct link), for both the page and the file. WebFetch gets past it.
 - Compare against the newest file in `afac-sources/` (the date is in the filename, `DDMMYY`). If it is the same file, stop and tell the user there is nothing new.
-- Give the user the direct `.xlsx` link and ask them to download it in their browser and save it into `afac-sources/`, keeping AFAC's original filename. The spelling changes between releases (`aerodromos-y-helipuertos`, `aerodromo-helipuertos`, `aerodromos-helipuertos-pub-DDMMYY-DDMMYYYY`, …). Wait for them to confirm.
-- Check it with `file afac-sources/<new>.xlsx`: it must say `Microsoft Excel 2007+`. If it says HTML, the bot check was saved instead of the spreadsheet.
-- Copy it to `data/` with `cp`, since that's the working copy the build script reads.
+- Use **WebFetch** on the direct `.xlsx` URL too. For binary content it saves the raw bytes to a file in the session's `tool-results/` directory, and a harness note after the fetch gives the path (e.g. `.../tool-results/webfetch-<id>.xlsx`). Use only the path from that harness note.
+- Check the saved file with `file <saved path>`: it must say `Microsoft Excel 2007+` and be roughly 500 KB. If it says HTML (a ~2 KB file), the bot check was saved instead of the spreadsheet.
+- `cp` it to `afac-sources/<name>.xlsx`, keeping AFAC's original filename from the URL. The spelling changes between releases (`aerodromos-y-helipuertos`, `aerodromo-helipuertos`, `aerodromos-helipuertos-pub-DDMMYY-DDMMYYYY`, `aeropuertos-y-aerodromos-pub-DDMMYY-DDMMYYYY`, …).
+- `cp` it to `data/` as well, since that's the working copy the build script reads.
+- Fallback only if WebFetch can't get a real spreadsheet: give the user the link and ask them to open the AFAC page in their browser, click the link there, and save the file into `afac-sources/`. Then run the same `file` check.
 
 ## 2. Check the schema (do not skip this)
 
@@ -34,6 +38,8 @@ ruby .claude/skills/afac-update/scripts/headers.rb afac-sources/<previous>.xlsx 
   ```bash
   ruby .claude/skills/afac-update/scripts/new_values.rb afac-sources/<previous>.xlsx afac-sources/<new>.xlsx
   ```
+
+  It finds columns by header name, so it works across a schema change. If a whole column is new (e.g. `AERONAVE CRITICA` coming back), every value in it is listed. Save the output to a file and grep for section headers instead of reading it all. Use `show_row.rb <xlsx> <ID> [ID ...]` to see every column of a row with a new value.
 
   This only shows values that are *new since the previous release*, which is handy for the changelog. The authoritative check is the build's `UNTRANSLATED VALUES` report in step 4, which catches every missing translation, old or new.
 
