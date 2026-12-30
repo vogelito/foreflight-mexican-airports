@@ -13,11 +13,11 @@ This repository generates ForeFlight custom packs for Mexican airports and helip
 ruby script/create_custom_pack.rb
 ```
 This is the main command that:
-1. Reads the Excel file from `data/aerodromos-helipuertos-pub-280926-29092026.xlsx`
+1. Reads the Excel file from `data/aeropuertos-y-aerodromos-pub-161226-16122026.xlsx`
 2. Generates KML files at `data/custom_mexican_airports.kml` and `data/custom_mexican_heliports.kml`
 3. Creates KMZ files at `data/custom_mexican_airports.kmz` and `data/custom_mexican_heliports.kmz`
 4. Builds the custom pack folder structure in `build_pack/`
-5. Packages everything into `FEMPPA-Mexican-Airports-v2.6.zip`
+5. Packages everything into `FEMPPA-Mexican-Airports-v2.7.zip`
 6. Prints `UNTRANSLATED VALUES: none` as its last line, or lists every spreadsheet value missing from the translation maps and exits with status 1. Never ship a build that lists untranslated values.
 
 ### Generate PNG Icons from SVG
@@ -37,7 +37,7 @@ gem install roo builder rubyzip
 ## Architecture
 
 ### Data Flow
-1. **Input**: Excel file (`data/aerodromos-helipuertos-pub-280926-29092026.xlsx`) containing Mexican aerodrome data from AFAC
+1. **Input**: Excel file (`data/aeropuertos-y-aerodromos-pub-161226-16122026.xlsx`) containing Mexican aerodrome data from AFAC
 2. **Processing**: Ruby script parses Excel, translates Spanish to English, converts coordinates/units
 3. **KML Generation**: Creates styled placemarks with HTML descriptions for both Airports and Heliports layers
 4. **KMZ Packaging**: Bundles KML + icon PNGs into compressed archives (one for each layer)
@@ -105,7 +105,7 @@ The AFAC database includes detailed runway data:
   - Common types: Asphalt, Dirt (Terracería), Concrete, Grass, Metal
   - Handles mixed surfaces (e.g., "Asphalt and Dirt")
 
-**Note**: The "Critical Aircraft" field was removed from the AFAC database in the November 2025 format.
+**Critical Aircraft** (column 24): free-text aircraft model (e.g. "CESSNA 206"). AFAC has dropped and restored this column several times (absent Nov 2025 and Apr–Sep 2026, present Mar 2026 and Dec 2026). Model names are shown as-is; only generic Spanish terms are translated via `aircraft_generic_map`, which is not part of the untranslated-values report.
 
 ### Classification and Ownership
 - **Classification** (column 8): Aerodrome classification
@@ -128,8 +128,8 @@ Each placemark includes:
 build_pack/
 ├── manifest.json              # ForeFlight metadata (dates, version, org name)
 └── navdata/
-    ├── FEMPPA Apts 09-26.kmz  # Airports layer
-    └── FEMPPA Heli 09-26.kmz  # Heliports layer
+    ├── FEMPPA Apts 12-26.kmz  # Airports layer
+    └── FEMPPA Heli 12-26.kmz  # Heliports layer
 ```
 
 ### Manifest Configuration
@@ -137,12 +137,12 @@ Located at script/create_custom_pack.rb (around line 698):
 - Name: "Mexican Airports"
 - Organization: "FEMPPA" (Federación Mexicana de Pilotos y Propietarios de Aeronaves)
 - Dates: effectiveDate and expirationDate in format YYYYMMDDTHHMMSS
-- Version: Numeric (2.6). ForeFlight expects a number, so releases are always X.Y (no patch versions like 2.6.1)
+- Version: Numeric (2.7). ForeFlight expects a number, so releases are always X.Y (no patch versions like 2.6.1)
 - noShare: Controls sharing permissions
 
 ## Important Notes
 
-### Excel Column Mapping (September 2026 Format)
+### Excel Column Mapping (December 2026 Format)
 The script expects specific column indices (0-based, starting at row 3):
 - 0: File Number (NO. DE EXPEDIENTE)
 - 1: Aerodrome Type (TIPO AERÓDROMO)
@@ -164,21 +164,22 @@ The script expects specific column indices (0-based, starting at row 3):
 - 21: Runway Length (LONGITUD DE PISTA A)
 - 22: Runway Width (ANCHO DE PISTA A)
 - 23: Surface Type (TIPO DE SUPERFICIE A)
-- 24: Issue Date (FECHA DE EXPEDICIÓN)
-- 25: Permit/Authorization Duration (DURACIÓN DEL PERMISO/AUTORIZACIÓN)
-- 26: Expiration Date (FECHA DE VENCIMIENTO)
-- 27: Month (MES)
-- 28: Year (AÑO)
-- 29: Active? (¿VIGENTE?)
-- 30: Status (SITUACIÓN) - **Critical for icon selection**
-- 31: Coordination Airport (AEROPUERTO DE CORDINACIÓN)
+- 24: Critical Aircraft (AERONAVE CRITICA)
+- 25: Issue Date (FECHA DE EXPEDICIÓN)
+- 26: Permit/Authorization Duration (DURACIÓN DEL PERMISO/AUTORIZACIÓN)
+- 27: Expiration Date (FECHA DE VENCIMIENTO)
+- 28: Month (MES)
+- 29: Year (AÑO)
+- 30: Active? (¿VIGENTE?)
+- 31: Status (SITUACIÓN) - **Critical for icon selection**
+- 32: Coordination Airport (AEROPUERTO DE CORDINACIÓN)
 
-**Format stability (April 2026 → July 2026 → September 2026):**
-- No schema change — September 2026 uses the identical 32-column layout as April and July 2026
-- AERONAVE CRITICA remains absent; Status stays at column 30
-- AFAC's filename spelling keeps changing (`aerodromos-y-helipuertos`, `aerodromo-helipuertos`, `aerodromos-helipuertos-pub-DDMMYY-DDMMYYYY`); always keep the original name
+**Format change (September 2026 → December 2026):**
+- December 2026 has 33 columns (was 32): AERONAVE CRITICA is back at column 24, shifting every later column right by one (Status 30 → 31)
+- New aerodrome type `B.A.N.` (Base Aeronaval) → "Naval Air Base", placed in the Airports layer
+- AFAC's filename spelling keeps changing (`aerodromos-y-helipuertos`, `aerodromo-helipuertos`, `aerodromos-helipuertos-pub-DDMMYY-DDMMYYYY`, `aeropuertos-y-aerodromos-pub-DDMMYY-DDMMYYYY`); always keep the original name
 
-The status column (30) determines the icon suffix:
+The status column (31) determines the icon suffix:
 - "VIGENTE" (and qualified forms like "VIGENTE (EN TRAMITE PARA …)") → active (green icons)
 - "EN TRAMITE" (and qualified forms) → in_permit (yellow icons)
 - All others → inactive (grey icons)
@@ -194,7 +195,7 @@ The service type column (7) determines the icon shape (circle vs. diamond for th
 - Rows with coordinates (0, 0) are skipped
 - First two rows of Excel are always skipped as headers
 - Geographic boundaries enforced: Latitude 14°-33°N, Longitude 86°-119°W
-- Script processes 2,192 aerodrome entries from the September 2026 database (2,109 placemarks after coordinate filtering)
+- Script processes 2,202 aerodrome entries from the December 2026 database (2,118 placemarks after coordinate filtering)
 
 ### ForeFlight Integration
 The custom pack follows ForeFlight's specification:
@@ -225,5 +226,6 @@ Starting with version 2.1, all AFAC source Excel files are preserved in the `afa
 - `aerodromos-y-helipuertos-pub-210426.xlsx` (April 2026 format - 32 columns, AERONAVE CRITICA removed again)
 - `aerodromo-helipuertos-pub-290726.xlsx` (July 2026 format - 32 columns, unchanged from April 2026; filename reverted to hyphenated form)
 - `aerodromos-helipuertos-pub-280926-29092026.xlsx` (September 2026 format - 32 columns, unchanged; new values ACERO surface and CERRADO TEMPORALMENTE POR NOTAM status)
+- `aeropuertos-y-aerodromos-pub-161226-16122026.xlsx` (December 2026 format - 33 columns, AERONAVE CRITICA restored at column 24; new B.A.N. naval air base type, PAVIMENTADA surface, NO APLICA dates)
 
-**Note**: The `data/` directory is used for intermediary build files (KML, KMZ) and should not be used for source file storage. The script currently references the working file from `data/aerodromos-helipuertos-pub-280926-29092026.xlsx` but all archival copies are in `afac-sources/`.
+**Note**: The `data/` directory is used for intermediary build files (KML, KMZ) and should not be used for source file storage. The script currently references the working file from `data/aeropuertos-y-aerodromos-pub-161226-16122026.xlsx` but all archival copies are in `afac-sources/`.

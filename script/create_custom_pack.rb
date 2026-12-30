@@ -6,7 +6,7 @@ require 'fileutils'
 require 'json'
 
 # --- Configuration and Paths ---
-excel_file       = 'data/aerodromos-helipuertos-pub-280926-29092026.xlsx'
+excel_file       = 'data/aeropuertos-y-aerodromos-pub-161226-16122026.xlsx'
 
 # Airports layer files
 kml_file_apts    = 'data/custom_mexican_airports.kml'
@@ -18,13 +18,14 @@ kmz_file_heli    = 'data/custom_mexican_heliports.kmz'
 
 build_dir        = 'build_pack'
 navdata_dir      = File.join(build_dir, 'navdata')
-custom_pack_zip  = 'FEMPPA-Mexican-Airports-v2.6.zip'
+custom_pack_zip  = 'FEMPPA-Mexican-Airports-v2.7.zip'
 
 # --- Translation Maps ---
 aerodrome_type_map = {
   "AERÓDROMO" => "Aerodrome",
   "AERÓDROMO ACUÁTICO" => "Seaplane Base",
   "AERÓDROMO HELIPUERTO" => "Aerodrome Heliport",
+  "B.A.N." => "Naval Air Base",   # Base Aeronaval (SEMAR)
   "BARCO-HELIPUERTO" => "Heliport (Boat)",
   "HELIPUERTO" => "Heliport",
   "HELIPLATAFORMA" => "Heliplatform",
@@ -74,6 +75,7 @@ status_map = {
 
 # Additional translation maps for dates and duration.
 issue_date_map = {
+  "NO APLICA" => "Not Applicable",
   "PROYECTO" => "Project",
   "SIN AUTORIZACION" => "Not Authorized",
   "SIN AUTORIZACIÓN" => "Not Authorized",
@@ -81,6 +83,7 @@ issue_date_map = {
 }
 
 expiration_date_map = {
+  "NO APLICA" => "Not Applicable",
   "PROYECTO" => "Project",
   "SIN AUTORIZACION" => "Not Authorized",
   "SIN AUTORIZACIÓN" => "Not Authorized",
@@ -95,6 +98,7 @@ duration_units_map = {
   "MESES" => "Months",
   "SIN AUTORIZACIÓN" => "Not Authorized",
   "UNICA OCACIÓN" => "One Time",
+  "NO APLICA" => "Not Applicable",
   "SUSPENSIÓN DE ACTIVIDADES" => "Suspension of Activities",
   "PROYECTO" => "Project"
 }
@@ -134,6 +138,7 @@ surface_type_map = {
   "PLACA METALICA" => "Metal Plate",
   "TERRACERIA COMPACTADA" => "Compacted Dirt",
   "TERRACERÍA COMPACTADA" => "Compacted Dirt",
+  "PAVIMENTADA" => "Paved",
   "PAVIMENTO ASFALTICO" => "Asphalt Pavement",
   "PAVIMENTO FLEXIBLE" => "Flexible Pavement",
   "PAVIMENTO Y TERRACERIA" => "Pavement and Dirt",
@@ -166,7 +171,30 @@ aircraft_generic_map = {
   "PENDIENTE" => "Pending",
   "ULTRALIGEROS" => "Ultralight",
   "MONOMOTORES" => "Single-engine",
-  "BIMOTORES" => "Twin-engine"
+  "MONOMOTORAS" => "Single-engine",
+  "MONOMOTOR" => "Single-engine",
+  "BIMOTORES" => "Twin-engine",
+  # Free-text Spanish entries from the December 2026 AERONAVE CRITICA column.
+  # Aircraft model names (CESSNA 206, BELL 407, ...) are shown as-is.
+  "NO ESPECIFICA" => "Not Specified",
+  "NO ESPECIFICADA" => "Not Specified",
+  "SIN ESPECIFICAR" => "Not Specified",
+  "NO INDICA" => "Not Specified",
+  "DEBERA ESPECIFICAR" => "To Be Specified",
+  "POR DEFINIR" => "To Be Defined",
+  "RESCATE" => "Rescue",
+  "BIMOTOR LIVIANO" => "Light Twin-engine",
+  "BEECHCRAFT BIMOTOR" => "Beechcraft Twin-engine",
+  "CESSNA MONOMOTOR" => "Cessna Single-engine",
+  "MONOMOTOR CESSNA 150" => "Single-engine Cessna 150",
+  "MONOMOTORES FUMIGADORES" => "Single-engine Crop Dusters",
+  "MONOMOTORES Y BIMOTORES DE PISTON" => "Single- and Twin-engine Piston",
+  "EXCLUSIVO AVIONES FUMIGACIÓN" => "Crop-dusting Aircraft Only",
+  "MENORES DE 1.6 TONS." => "Under 1.6 Tons",
+  "ENVERGADURA 15 M" => "15 m Wingspan",
+  "TWIN OTTER ANFIBIO" => "Twin Otter Amphibian",
+  "ULTRALIGEROS COSMOS" => "Cosmos Ultralights",
+  "PRETENDEN OPERAR KING AIR 350I" => "Planned: King Air 350i"
 }
 
 # Spreadsheet values that have no entry in their translation map, by field.
@@ -201,7 +229,7 @@ end
 
 # Layer filter function - determines which layer(s) an aerodrome belongs to
 def belongs_to_layer?(aerodrome_type, layer)
-  airports_types = ["Aerodrome", "Seaplane Base", "Aerodrome Heliport"]
+  airports_types = ["Aerodrome", "Seaplane Base", "Aerodrome Heliport", "Naval Air Base"]
   heliports_types = ["Heliport", "Heliport (Boat)", "Heliport Platform",
                      "Takeoff Zone", "Heliplatform", "Aerodrome Heliport"]
 
@@ -257,7 +285,7 @@ def generate_kml_for_layer(excel_file, kml_file, kmz_file, layer_type, layer_nam
       end
 
       # Iterate over rows, skipping the first two header rows.
-      # Expected column indices (0-based) and translations (November 2025 format):
+      # Expected column indices (0-based) and translations (December 2026 format):
       #  0: NO. DE EXPEDIENTE         → File Number
       #  1: TIPO AERÓDROMO            → Aerodrome Type
       #  2: DESIGNADOR                → Identifier
@@ -282,16 +310,18 @@ def generate_kml_for_layer(excel_file, kml_file, kmz_file, layer_type, layer_nam
       # 21: LONGITUD DE PISTA A       → Runway Length
       # 22: ANCHO DE PISTA A          → Runway Width
       # 23: TIPO DE SUPERFICIE A      → Surface Type
-      # 24: FECHA DE EXPEDICIÓN       → Issue Date
-      # 25: DURACIÓN DEL PERMISO/AUTORIZACIÓN → Permit/Authorization Duration
-      # 26: FECHA DE VENCIMIENTO      → Expiration Date
-      # 27: MES                       → Month
-      # 28: AÑO                       → Year
-      # 29: ¿VIGENTE?                → Active?
-      # 30: SITUACIÓN                 → Status
-      # 31: AEROPUERTO DE CORDINACIÓN → Coordination Airport
+      # 24: AERONAVE CRITICA          → Critical Aircraft
+      # 25: FECHA DE EXPEDICIÓN       → Issue Date
+      # 26: DURACIÓN DEL PERMISO/AUTORIZACIÓN → Permit/Authorization Duration
+      # 27: FECHA DE VENCIMIENTO      → Expiration Date
+      # 28: MES                       → Month
+      # 29: AÑO                       → Year
+      # 30: ¿VIGENTE?                → Active?
+      # 31: SITUACIÓN                 → Status
+      # 32: AEROPUERTO DE CORDINACIÓN → Coordination Airport
       #
-      # Note: AERONAVE CRITICA absent again in April 2026 (was restored in March 2026, now removed)
+      # Note: AERONAVE CRITICA restored in December 2026 (present in March 2026,
+      # absent April–September 2026), shifting columns 24+ right by one.
 
       (1..sheet.last_row).each do |i|
         next if i < 3  # Skip header rows
@@ -327,15 +357,15 @@ def generate_kml_for_layer(excel_file, kml_file, kmz_file, layer_type, layer_nam
         runway_length_ft = runway_length.empty? ? '' : (runway_length.to_f * METER_TO_FEET).round(0)
         runway_width_ft = runway_width.empty? ? '' : (runway_width.to_f * METER_TO_FEET).round(0)
 
-        critical_aircraft = ""           # AERONAVE CRITICA removed in April 2026
-        issue_date        = row[24].to_s.strip
-        permit_duration   = row[25].to_s.strip
-        expiration_date   = row[26].to_s.strip
-        month             = row[27].to_s.strip
-        year              = row[28].to_s.strip
-        active            = row[29].to_s.strip
-        status            = row[30].to_s.strip
-        coordination_apt  = row[31].to_s.strip
+        critical_aircraft = row[24].to_s.strip   # AERONAVE CRITICA restored in December 2026
+        issue_date        = row[25].to_s.strip
+        permit_duration   = row[26].to_s.strip
+        expiration_date   = row[27].to_s.strip
+        month             = row[28].to_s.strip
+        year              = row[29].to_s.strip
+        active            = row[30].to_s.strip
+        status            = row[31].to_s.strip
+        coordination_apt  = row[32].to_s.strip
         
         # Apply translations using mapping hashes.
         # Aerodrome type is translated before the layer filter, so only record misses
@@ -592,6 +622,13 @@ def generate_kml_for_layer(excel_file, kml_file, kmz_file, layer_type, layer_nam
                   <td colspan="2" class="spacer"></td>
                 </tr>
                 <tr>
+                  <td class="label">Critical Aircraft</td>
+                  <td class="value">#{translated_aircraft}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="spacer"></td>
+                </tr>
+                <tr>
                   <td class="label">Issue Date</td>
                   <td class="value">#{translated_issue_date}</td>
                 </tr>
@@ -656,6 +693,7 @@ def generate_kml_for_layer(excel_file, kml_file, kmz_file, layer_type, layer_nam
           Runway Orientation: #{runway_orient_1}#{runway_orient_2.empty? ? '' : ' / ' + runway_orient_2}
           Runway Dimensions: #{runway_length.empty? ? 'N/A' : runway_length_ft.to_s + ' ft (' + runway_length.to_s.sub('.0', '') + ' m)'}#{runway_width.empty? ? '' : ' × ' + runway_width_ft.to_s + ' ft (' + runway_width.to_s.sub('.0', '') + ' m)'}
           Runway Surface: #{translated_surface_type}
+          Critical Aircraft: #{translated_aircraft}
           Issue Date: #{translated_issue_date}
           Permit/Authorization Duration: #{translated_permit_duration}
           Expiration Date: #{translated_expiration_date}
@@ -739,7 +777,7 @@ today = Date.today
 expiration = today >> 4  # 4 months from today
 manifest_content = {
   "name" => "Mexican Airports",
-  "version" => 2.6,
+  "version" => 2.7,
   "expirationDate" => expiration.strftime("%Y%m%dT000000"),
   "effectiveDate" => today.strftime("%Y%m%dT000000"),
   "noShare" => "true",
@@ -748,8 +786,8 @@ manifest_content = {
 File.write(File.join(build_dir, "manifest.json"), JSON.pretty_generate(manifest_content))
 
 # Copy both KMZ files into the navdata directory.
-FileUtils.cp(kmz_file_apts, File.join(navdata_dir, "FEMPPA Apts 09-26.kmz"))
-FileUtils.cp(kmz_file_heli, File.join(navdata_dir, "FEMPPA Heli 09-26.kmz"))
+FileUtils.cp(kmz_file_apts, File.join(navdata_dir, "FEMPPA Apts 12-26.kmz"))
+FileUtils.cp(kmz_file_heli, File.join(navdata_dir, "FEMPPA Heli 12-26.kmz"))
 puts "Custom pack structure created successfully in '#{build_dir}'"
 
 # --- Step 4: Package the Custom Pack as a ZIP File ---

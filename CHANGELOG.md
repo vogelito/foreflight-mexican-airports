@@ -5,6 +5,65 @@ All notable changes to the ForeFlight Mexican Airports Custom Pack will be docum
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7] - 2026-12-30
+
+### Changed
+
+**Updated to December 2026 AFAC Database**
+- Source file: `aeropuertos-y-aerodromos-pub-161226-16122026.xlsx` (was `aerodromos-helipuertos-pub-280926-29092026.xlsx`)
+- Published: data as of December 16, 2026 (was September 28, 2026)
+- Total entries: 2,202 (was 2,192) - net +10 facilities; 2,118 placemarks (was 2,109)
+- Note: AFAC's filename now starts with `aeropuertos-y-aerodromos` instead of `aerodromos-helipuertos`
+
+**KMZ Filenames**
+- Updated from "09-26" to "12-26" to reflect December 2026 data
+- `FEMPPA Apts 12-26.kmz` (was `FEMPPA Apts 09-26.kmz`)
+- `FEMPPA Heli 12-26.kmz` (was `FEMPPA Heli 09-26.kmz`)
+
+**Distribution Package**
+- Updated from `FEMPPA-Mexican-Airports-v2.6.zip` to `FEMPPA-Mexican-Airports-v2.7.zip`
+
+### Added
+
+**Critical Aircraft is back**
+- AFAC restored the `AERONAVE CRITICA` column, and popups show the "Critical Aircraft" row again
+- Generic Spanish entries are translated (e.g. `NO ESPECIFICADA` → "Not Specified", `MONOMOTORES FUMIGADORES` → "Single-engine Crop Dusters"); aircraft model names are shown as-is
+
+**Naval Air Bases**
+- New aerodrome type `B.A.N.` (Base Aeronaval) → "Naval Air Base", shown in the Airports layer with the aerodrome icon
+- XLPE La Pesca and XTUY Tulum, both status "Military" (grey icon), with a NOTAM closing them to civil operations
+
+**New Translations**
+- Surface type `PAVIMENTADA` → "Paved" (XTUY)
+- `NO APLICA` → "Not Applicable" for issue date, permit duration and expiration date
+
+### Technical Changes
+
+**Schema change**: December 2026 has 33 columns (was 32). `AERONAVE CRITICA` is back at column 24, which shifts every later column right by one: Issue Date is now 25 and Status is 31 (was 30). The column mapping in the build script was updated to match.
+
+### Data Source
+
+**AFAC (Agencia Federal de Aviación Civil) Aerodrome Database**
+- File: `aeropuertos-y-aerodromos-pub-161226-16122026.xlsx`
+- Published: December 16, 2026
+- Entries: 2,202 Mexican facilities
+- Columns: 33
+- Source: https://www.gob.mx/afac/acciones-y-programas/base-de-datos-de-aerodromos-y-helipuertos
+
+### Installation
+
+**Upgrading from a previous version:**
+1. In ForeFlight, go to More > Content
+2. Find the old FEMPPA pack, swipe left and delete it
+3. Download `FEMPPA-Mexican-Airports-v2.7.zip`
+4. Transfer to your device and open ForeFlight > More > Content > Import
+5. Select the ZIP file to import
+6. Toggle layers: Map > Layers > FEMPPA Mexican Airports / FEMPPA Mexican Heliports
+
+> **Note:** ForeFlight does not support in-place pack updates — always delete the old pack first to avoid duplicates.
+
+**Optional:** Disable auto-zoom in More > Settings > Layer Selector > Auto-Zoom to Custom Content
+
 ## [2.6] - 2026-10-24
 
 Same September 2026 AFAC data as 2.5 (2,192 entries), plus third-party service icons and translation fixes. 2.5 was tagged but never published as a release; 2.6 is the first published release with the September 2026 data.
