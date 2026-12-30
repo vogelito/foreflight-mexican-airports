@@ -109,6 +109,22 @@ Releases are GitHub releases with the ZIP attached, matching earlier ones (`gh r
    gh release create vX.Y FEMPPA-Mexican-Airports-vX.Y.zip --title "vX.Y - <Month Year> AFAC Database" --notes "<one-line summary>. See CHANGELOG for full details."
    ```
 
+## 8. WhatsApp announcement (after the release)
+
+Draft a message the user can paste into both FEMPPA WhatsApp groups: Spanish first, then an English version. Use WhatsApp formatting (`*bold*`, `_italic_`, no Markdown headers or links syntax), with these parts in this order:
+
+1. Title: `✈️ *Nueva versión: Aeropuertos de México para ForeFlight vX.Y*`
+2. One line saying which AFAC database date it's based on.
+3. *Novedades*: entry count with net change, plus the 2–3 changes that matter most to pilots (restored or removed fields, new facility types, notable new facilities).
+4. ⚠️ Warnings from the CHANGELOG "Facility Changes" section that could mislead a pilot: **designators reused for a different facility** (old → new place), designators removed, new facilities missing from the map. Leave this out if there are none.
+5. *Descarga*: the GitHub release URL (`https://github.com/vogelito/foreflight-mexican-airports/releases/tag/vX.Y`) and the ZIP filename.
+6. *Instalación*: delete the old pack (More > Content, swipe left), import the ZIP, turn on the two layers in Map > Layers.
+7. ⚠️ Delete the old version first, or entries show up twice.
+8. 💡 Auto-zoom tip (More > Settings > Layer Selector > Auto-Zoom to Custom Content).
+9. `¡Buenos vuelos! 🛩️` / `Happy flying! 🛩️`
+
+Keep it short enough to read on a phone. Exhaustive details belong in the CHANGELOG, not the message.
+
 ## Report back
 
 Tell the user the new version, source filename and publish date, entry count (with net change), whether the schema changed, and the path to the ZIP to distribute.
